@@ -16,6 +16,8 @@ public interface CupomRepository extends JpaRepository<Cupom, Long> {
 
     Optional<Cupom> findByCodigo(UUID codigo);
 
+    Optional<Cupom> findByTransacaoId(Long transacaoId);
+
     List<Cupom> findByAlunoId(Long alunoId);
 
     List<Cupom> findByVantagemId(Long vantagemId);

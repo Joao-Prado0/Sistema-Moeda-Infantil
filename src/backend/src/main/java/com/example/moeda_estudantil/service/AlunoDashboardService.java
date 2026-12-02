@@ -76,7 +76,9 @@ public class AlunoDashboardService {
     }
 
     private boolean isRecebimento(TipoTransacao tipo) {
-        return tipo == TipoTransacao.BONIFICACAO || tipo == TipoTransacao.CREDITO_SEMESTRAL;
+        return tipo == TipoTransacao.BONIFICACAO
+                || tipo == TipoTransacao.CREDITO_SEMESTRAL
+                || tipo == TipoTransacao.ESTORNO;
     }
 
     private ExtratoItemDTO toExtratoItem(Transacao t) {

@@ -5,5 +5,7 @@ public enum TipoTransacao {
     RESGATE_VANTAGEM,
     CREDITO_SEMESTRAL,
     /** Envio de moedas de professor para aluno. */
-    ENVIO
+    ENVIO,
+    /** Operação compensatória gerada por estorno administrativo. */
+    ESTORNO
 }

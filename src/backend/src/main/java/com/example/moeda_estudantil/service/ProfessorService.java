@@ -18,6 +18,7 @@ import com.example.moeda_estudantil.model.Professor;
 import com.example.moeda_estudantil.model.Transacao;
 import com.example.moeda_estudantil.model.enums.PerfilUsuario;
 import com.example.moeda_estudantil.model.enums.TipoTransacao;
+import com.example.moeda_estudantil.pattern.singleton.ConfiguracaoSistema;
 import com.example.moeda_estudantil.repository.AlunoRepository;
 import com.example.moeda_estudantil.repository.DepartamentoRepository;
 import com.example.moeda_estudantil.repository.InstituicaoRepository;
@@ -83,13 +84,15 @@ public class ProfessorService {
                 .map(this::toExtratoProfessorItem)
                 .collect(Collectors.toList());
 
+        double creditoConfigurado = ConfiguracaoSistema.getInstance().getCreditoSemestralProfessor();
+
         return ProfessorDashboardDTO.builder()
                 .nome(professor.getNome())
                 .cpf(professor.getCpf())
                 .departamentoNome(professor.getDepartamento() != null ? professor.getDepartamento().getNome() : null)
                 .instituicaoNome(professor.getInstituicao() != null ? professor.getInstituicao().getNome() : null)
                 .saldoDisponivel(professor.getSaldo())
-                .creditoSemestral(CREDITO_SEMESTRAL)
+                .creditoSemestral(creditoConfigurado)
                 .totalEnviado(totalEnviado)
                 .extrato(extrato)
                 .build();
@@ -114,6 +117,11 @@ public class ProfessorService {
                         "Aluno não encontrado com id: " + dto.getAlunoId()));
 
         double quantidade = dto.getQuantidade();
+        double limitePorEnvio = ConfiguracaoSistema.getInstance().getLimiteMoedasPorEnvio();
+        if (quantidade > limitePorEnvio) {
+            throw new RegraNegocioException(
+                    "Quantidade excede o limite configurado por envio (" + limitePorEnvio + " moedas).");
+        }
 
         if (professor.getSaldo() < quantidade) {
             throw new RegraNegocioException(
@@ -213,13 +221,14 @@ public class ProfessorService {
             return 0;
         }
 
+        double creditoSemestral = ConfiguracaoSistema.getInstance().getCreditoSemestralProfessor();
         LocalDateTime agora = LocalDateTime.now();
         for (Professor professor : professores) {
-            professor.setSaldo(professor.getSaldo() + CREDITO_SEMESTRAL);
+            professor.setSaldo(professor.getSaldo() + creditoSemestral);
             professorRepository.save(professor);
 
             Transacao transacao = Transacao.builder()
-                    .quantidadeMoedas(CREDITO_SEMESTRAL)
+                    .quantidadeMoedas(creditoSemestral)
                     .dataHora(agora)
                     .tipo(TipoTransacao.CREDITO_SEMESTRAL)
                     .motivo(motivo)
@@ -238,12 +247,13 @@ public class ProfessorService {
     @Transactional
     public void aplicarCreditoSemestral(Long professorId) {
         Professor professor = buscarProfessorOuLancar(professorId);
+        double creditoSemestral = ConfiguracaoSistema.getInstance().getCreditoSemestralProfessor();
 
-        professor.setSaldo(professor.getSaldo() + CREDITO_SEMESTRAL);
+        professor.setSaldo(professor.getSaldo() + creditoSemestral);
         professorRepository.save(professor);
 
         transacaoRepository.save(Transacao.builder()
-                .quantidadeMoedas(CREDITO_SEMESTRAL)
+                .quantidadeMoedas(creditoSemestral)
                 .dataHora(LocalDateTime.now())
                 .tipo(TipoTransacao.CREDITO_SEMESTRAL)
                 .motivo("Crédito semestral")

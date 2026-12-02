@@ -7,6 +7,7 @@ import CadastroEmpresaPage from '../pages/CadastroEmpresaPage';
 import AlunoDashboard from '../pages/AlunoDashboardPage';
 import ProfessorDashboard from '../pages/ProfessorDashboardPage';
 import EmpresaDashboard from '../pages/EmpresaDashboardPage';
+import AdminDashboardPage from '../pages/AdminDashboardPage';
 
 function rotaInicial(user) {
   if (!user) return '/login';
@@ -50,6 +51,7 @@ export function AppRoutes() {
         <Route path="/cadastro-aluno" element={<CadastroAlunoPage />} />
         <Route path="/cadastro-professor" element={<CadastroProfessorPage />} />
         <Route path="/cadastro-empresa" element={<CadastroEmpresaPage />} />
+        <Route path="/admin" element={<AdminDashboardPage />} />
         <Route
           path="/aluno/dashboard"
           element={

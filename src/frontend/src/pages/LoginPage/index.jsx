@@ -200,6 +200,12 @@ export default function LoginPage() {
               <ChevronRight size={18} className="choice-arrow" />
             </Link>
           </div>
+
+          <div style={{ marginTop: '18px', textAlign: 'center' }}>
+            <Link to="/admin" style={{ fontSize: '0.85rem', color: 'var(--text-muted)', textDecoration: 'underline' }}>
+              Acessar Painel Administrativo (Configurações e Estornos)
+            </Link>
+          </div>
         </div>
       </section>
     </div>

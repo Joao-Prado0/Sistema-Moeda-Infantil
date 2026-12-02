@@ -10,6 +10,7 @@ import com.example.moeda_estudantil.model.Cupom;
 import com.example.moeda_estudantil.model.EmpresaParceira;
 import com.example.moeda_estudantil.model.Vantagem;
 import com.example.moeda_estudantil.model.enums.StatusCupom;
+import com.example.moeda_estudantil.pattern.state.CupomStateFactory;
 import com.example.moeda_estudantil.repository.CupomRepository;
 import com.example.moeda_estudantil.repository.EmpresaParceiraRepository;
 import com.example.moeda_estudantil.repository.VantagemRepository;
@@ -148,16 +149,8 @@ public class EmpresaVantagemService {
                     "Cupom não encontrado com o código: " + dto.getCodigo());
         }
 
-        if (cupom.getStatus() == StatusCupom.UTILIZADO) {
-            throw new RegraNegocioException(
-                    "Este cupom já foi utilizado em " + cupom.getDataResgate() + ".");
-        }
-
-        if (cupom.getStatus() == StatusCupom.CANCELADO) {
-            throw new RegraNegocioException("Este cupom está cancelado e não pode ser conferido.");
-        }
-
-        cupom.setStatus(StatusCupom.UTILIZADO);
+        // Transição de estado delegada ao padrão GoF State
+        CupomStateFactory.from(cupom).confirmar(cupom);
         return toCupomEmpresaDTO(cupomRepository.save(cupom));
     }
 

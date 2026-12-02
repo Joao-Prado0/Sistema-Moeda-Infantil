@@ -1,5 +1,6 @@
 package com.example.moeda_estudantil.model;
 
+import com.example.moeda_estudantil.model.enums.StatusTransacao;
 import com.example.moeda_estudantil.model.enums.TipoTransacao;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -44,6 +45,12 @@ public class Transacao {
     @Column(nullable = false)
     private TipoTransacao tipo;
 
+    @Enumerated(EnumType.STRING)
+    private StatusTransacao status;
+
+    /** Referencia a transação original quando esta for uma operação compensatória de estorno. */
+    private Long transacaoOrigemId;
+
     @Column(length = 500)
     private String motivo;
 
@@ -60,6 +67,8 @@ public class Transacao {
         if (this.dataHora == null) {
             this.dataHora = LocalDateTime.now();
         }
+        if (this.status == null) {
+            this.status = StatusTransacao.EFETIVADA;
+        }
     }
 }
-

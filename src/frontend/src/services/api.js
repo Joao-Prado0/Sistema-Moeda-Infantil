@@ -145,3 +145,38 @@ export const instituicaoApi = {
   listarCursos: () => request('/instituicoes/cursos'),
   listarDepartamentos: () => request('/departamentos'),
 };
+
+export const adminApi = {
+  obterConfiguracoes: (adminKey) =>
+    request('/admin/configuracoes', {
+      headers: { 'X-Admin-Key': adminKey },
+    }),
+  atualizarConfiguracoes: (adminKey, dados) =>
+    request('/admin/configuracoes', {
+      method: 'PUT',
+      headers: { 'X-Admin-Key': adminKey },
+      body: JSON.stringify(dados),
+    }),
+  aplicarCreditosSemestrais: (adminKey, semestre) =>
+    request('/admin/creditos-semestrais', {
+      method: 'POST',
+      headers: { 'X-Admin-Key': adminKey },
+      body: JSON.stringify(semestre ? { semestre } : {}),
+    }),
+  listarOperacoes: (adminKey) =>
+    request('/admin/operacoes', {
+      headers: { 'X-Admin-Key': adminKey },
+    }),
+  cancelarOperacao: (adminKey, id, motivo) =>
+    request(`/admin/operacoes/${id}/cancelar`, {
+      method: 'POST',
+      headers: { 'X-Admin-Key': adminKey },
+      body: JSON.stringify({ motivo }),
+    }),
+  estornarOperacao: (adminKey, id, motivo) =>
+    request(`/admin/operacoes/${id}/estorno`, {
+      method: 'POST',
+      headers: { 'X-Admin-Key': adminKey },
+      body: JSON.stringify({ motivo }),
+    }),
+};

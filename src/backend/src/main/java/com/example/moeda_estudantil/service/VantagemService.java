@@ -9,7 +9,9 @@ import com.example.moeda_estudantil.model.Cupom;
 import com.example.moeda_estudantil.model.Transacao;
 import com.example.moeda_estudantil.model.Vantagem;
 import com.example.moeda_estudantil.model.enums.StatusCupom;
+import com.example.moeda_estudantil.model.enums.StatusTransacao;
 import com.example.moeda_estudantil.model.enums.TipoTransacao;
+import com.example.moeda_estudantil.pattern.singleton.ConfiguracaoSistema;
 import com.example.moeda_estudantil.repository.AlunoRepository;
 import com.example.moeda_estudantil.repository.CupomRepository;
 import com.example.moeda_estudantil.repository.TransacaoRepository;
@@ -75,18 +77,24 @@ public class VantagemService {
         alunoRepository.save(aluno);
 
         // Criar transação de troca
+        LocalDateTime agora = LocalDateTime.now();
         Transacao transacao = Transacao.builder()
                 .quantidadeMoedas(custo)
-                .dataHora(LocalDateTime.now())
+                .dataHora(agora)
                 .tipo(TipoTransacao.RESGATE_VANTAGEM)
+                .status(StatusTransacao.EFETIVADA)
                 .motivo("Resgate: " + vantagem.getTitulo())
                 .aluno(aluno)
                 .build();
         transacaoRepository.save(transacao);
 
-        // Gerar cupom
+        int diasValidade = ConfiguracaoSistema.getInstance().getPrazoValidadeCupomDias();
+
+        // Gerar cupom com validade definida pelo Singleton de configurações
         Cupom cupom = Cupom.builder()
                 .status(StatusCupom.GERADO)
+                .dataResgate(agora)
+                .dataExpiracao(agora.plusDays(diasValidade))
                 .aluno(aluno)
                 .vantagem(vantagem)
                 .transacao(transacao)

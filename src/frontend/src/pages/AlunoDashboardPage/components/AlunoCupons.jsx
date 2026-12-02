@@ -81,7 +81,17 @@ export default function AlunoCupons({ alunoId }) {
               </thead>
               <tbody>
                 {cupons.map((c) => {
-                  const ehUtilizado = c.status === 'UTILIZADO';
+                  const ehUtilizado = c.status === 'UTILIZADO' || c.status === 'CONFIRMADO';
+                  const ehCanceladoOuExpirado = c.status === 'CANCELADO' || c.status === 'EXPIRADO';
+                  const labelStatus = {
+                    SOLICITADO: 'Solicitado',
+                    AGUARDANDO_UTILIZACAO: 'Aguardando uso',
+                    GERADO: 'Gerado',
+                    CONFIRMADO: 'Confirmado',
+                    UTILIZADO: 'Utilizado',
+                    CANCELADO: 'Cancelado',
+                    EXPIRADO: 'Expirado',
+                  }[c.status] || c.status;
                   const foiCopiado = copiadoId === c.id;
 
                   return (
@@ -117,13 +127,21 @@ export default function AlunoCupons({ alunoId }) {
                       <td>{c.nomeEmpresa}</td>
                       <td>{formatarData(c.dataResgate)}</td>
                       <td>
-                        <span className={`table-badge ${ehUtilizado ? 'badge-utilizado' : 'badge-gerado'}`}>
+                        <span
+                          className={`table-badge ${
+                            ehUtilizado
+                              ? 'badge-utilizado'
+                              : ehCanceladoOuExpirado
+                              ? 'badge-cancelado'
+                              : 'badge-gerado'
+                          }`}
+                        >
                           {ehUtilizado ? (
                             <>
-                              <TicketCheck size={13} /> Utilizado
+                              <TicketCheck size={13} /> {labelStatus}
                             </>
                           ) : (
-                            'Gerado'
+                            labelStatus
                           )}
                         </span>
                       </td>

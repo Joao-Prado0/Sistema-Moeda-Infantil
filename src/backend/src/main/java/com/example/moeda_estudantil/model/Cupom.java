@@ -42,6 +42,10 @@ public class Cupom {
     @Column(nullable = false, updatable = false)
     private LocalDateTime dataResgate;
 
+    private LocalDateTime dataExpiracao;
+
+    private LocalDateTime dataConfirmacao;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private StatusCupom status;
@@ -71,4 +75,3 @@ public class Cupom {
         }
     }
 }
-
